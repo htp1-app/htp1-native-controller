@@ -1,4 +1,4 @@
-# Privacy Policy — HTP-1 Remote
+# Privacy Policy: HTP-1 Remote
 
 **Effective: August 2026**
 

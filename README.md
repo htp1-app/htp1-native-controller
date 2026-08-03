@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
@@ -32,14 +30,14 @@
         <li><a href="#built-with">Built With</a></li>
       </ul>
     </li>
+    <li><a href="#usage">Usage</a></li>
     <li>
       <a href="#getting-started">Getting Started</a>
       <ul>
         <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
+        <li><a href="#building">Building</a></li>
       </ul>
     </li>
-    <li><a href="#usage">Usage</a></li>
     <li><a href="#building-and-signing">Building And Signing</a></li>
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
@@ -51,41 +49,33 @@
 
 ## About The Project
 
-A proper native remote for the HTP-1 — volume, inputs, upmixers, Dirac Live slots, and the settings
-you actually reach for — on the phone or tablet that is already in your hand.
+A native remote for the Monolith HTP-1: volume, inputs, upmixers, Dirac Live, Bass EQ, and the
+settings used day to day.
 
-The processor has a capable web interface, and this is not a replacement for it. It is for the
-things a native app does better: launching instantly, feeling like the rest of your phone, and
-staying out of the way.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+The processor has a web interface that covers full setup and calibration. This app does not replace
+it. It covers everyday control from a phone or tablet.
 
 ### How It Connects
 
-The app talks **directly to your processor on your own network**, over the same local control
-connection the built-in web interface uses. No account, no
-cloud, no server — nothing sits between your phone and the processor, and the app works with
-stock firmware 2.1.2 or above from day one (earlier versions of the firmware are likely able to be controlled as well, though the auto-find feature requires 
- >2.1.2 and functionality has not been tested against older firmware versions).
+The app connects directly to the processor over your local network, using the same control
+connection the built-in web interface uses. There is no account, no cloud service, and nothing in
+between.
 
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+Automatic discovery requires firmware 2.1.2 or newer. Older firmware can be reached by entering the
+processor's address manually, but has not been tested.
 
 ### Architecture
 
 Shared logic in Kotlin, native interface on each platform.
 
 ```
-shared/       Kotlin Multiplatform — the protocol client, connection handling,
-              state, and reconnection logic
+shared/       Kotlin Multiplatform: protocol client, connection handling, state,
+              and reconnection logic
 androidApp/   Jetpack Compose interface
 iosApp/       SwiftUI interface, using the shared framework
 ```
 
-Writing the protocol and connection handling once avoids the two implementations drifting apart,
-while each platform keeps an interface that belongs on it.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+The protocol and connection handling are written once so the two apps do not drift apart.
 
 ### Built With
 
@@ -93,7 +83,31 @@ while each platform keeps an interface that belongs on it.
 [![Jetpack Compose][compose-shield]][compose-url]
 [![Swift][swift-shield]][swift-url]
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## Usage
+
+<p align="center">
+  <img src="docs/screenshots/connect.png" width="24%" alt="Connect screen with a discovered processor">
+  <img src="docs/screenshots/remote.png" width="24%" alt="Remote tab">
+  <img src="docs/screenshots/sound.png" width="24%" alt="Sound tab">
+  <img src="docs/screenshots/beq.png" width="24%" alt="Bass EQ catalog">
+</p>
+
+On first launch, tap Search to find the processor on your network, or enter its address. The app
+remembers it and reconnects on its own after that.
+
+The Remote tab holds volume, input, upmixer, and Dirac Live, with the current source format and
+active Dirac slot shown at the top. The Sound tab holds night mode, dialog enhancement, Bass EQ,
+PEQ, panel brightness, bass reinforcement, and lipsync.
+
+Bass EQ filters come from the community BEQ catalog, which is bundled with the app and can be
+updated from device settings. Applying one writes the processor's 16 PEQ bands, replacing whatever
+was there.
+
+<p align="center">
+  <img src="docs/screenshots/tablet.png" width="70%" alt="Tablet layout with both tabs on one screen">
+</p>
+
+On a tablet both tabs appear on one screen, stacked in portrait and side by side in landscape.
 
 ## Getting Started
 
@@ -112,34 +126,22 @@ cd htp1-native-controller
 cp local.properties.example local.properties   # set sdk.dir to your Android SDK
 
 ./gradlew :shared:allTests            # shared-core test suite (no hardware needed)
-./gradlew :androidApp:assembleDebug   # debug APK → androidApp/build/outputs/apk/debug/
+./gradlew :androidApp:assembleDebug   # debug APK in androidApp/build/outputs/apk/debug/
 ```
 
-The shared core is fully unit-tested against a scripted device double, so everything except the
-final on-hardware pass works without an HTP-1 on the network.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## Usage
-
-<!-- TODO: screenshots and a walkthrough of pairing and everyday use -->
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+The shared core is unit-tested against a scripted device double, so everything except the final
+on-hardware pass works without an HTP-1 on the network.
 
 ## Building And Signing
 
-Everything needed to **build and run** this app is in the repository. Everything needed to **publish
-it to a store** deliberately is not.
+Everything needed to build and run the app is in the repository. Signing keys and store credentials
+are not.
 
-Signing keys, store credentials, and service tokens are excluded by `.gitignore` and supplied at
-build time. Template files (`key.properties.example`, `local.properties.example`) show what is
-expected without containing anything sensitive.
+Keys, credentials, and tokens are excluded by `.gitignore` and supplied at build time.
+`key.properties.example` and `local.properties.example` show the expected format.
 
-As a result, **forks and pull requests build unsigned by design**. That is the intended behavior,
-not a misconfiguration: it means anyone can build and test the app without needing credentials, and
-a pull request can never reach one.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+Release builds are unsigned unless you supply your own keystore. This is intended: anyone can build
+and test without credentials, and a pull request cannot reach them.
 
 ## Roadmap
 
@@ -151,8 +153,6 @@ a pull request can never reach one.
 - [ ] Google Play release (in progress)
 
 See the [open issues](https://github.com/htp1-app/htp1-native-controller/issues) for the current list.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Contributing
 
@@ -166,13 +166,9 @@ Contributions are welcome.
 
 Never commit signing keys, store credentials, or tokens.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 ## License
 
 Distributed under the Apache License 2.0. See [`LICENSE`](LICENSE) for details.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Contact
 
@@ -180,15 +176,11 @@ Project home: [https://github.com/htp1-app](https://github.com/htp1-app)
 
 Questions and discussion: [open an issue](https://github.com/htp1-app/htp1-native-controller/issues)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 ## Acknowledgments
 
 - The HTP-1 core team, for the processor and its firmware
 - The HTP-1 owners' community
 - [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 [contributors-shield]: https://img.shields.io/github/contributors/htp1-app/htp1-native-controller.svg?style=for-the-badge
 [contributors-url]: https://github.com/htp1-app/htp1-native-controller/graphs/contributors
