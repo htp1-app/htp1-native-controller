@@ -1,0 +1,2 @@
+# Machine-local config — copy to local.properties (gitignored, never committed).
+sdk.dir=/path/to/Android/Sdk

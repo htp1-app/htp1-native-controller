@@ -1,0 +1,51 @@
+# ============================================================
+# Secrets & publishing material — NEVER commit (see README).
+# These rules exist from the first commit, before any code.
+# ============================================================
+*.keystore
+*.jks
+key.properties
+local.properties
+*.mobileprovision
+*.p12
+*.p8
+*.cer
+ExportOptions.plist
+play-service-account*.json
+google-services.json
+GoogleService-Info.plist
+.env
+.env.*
+!.env.example
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/*.json
+
+# ============================================================
+# Build output & tooling
+# ============================================================
+# Gradle / Kotlin
+.gradle/
+build/
+*/build/
+.kotlin/
+
+# IDE
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Xcode
+# The .xcodeproj is generated from project.yml (`xcodegen generate`) and is
+# never committed — local signing-team edits can't leak that way.
+iosApp/*.xcodeproj
+iosApp/DerivedData/
+iosApp/*.xcworkspace/xcuserdata/
+xcuserdata/
+*.xcuserstate
+
+# OS
+.DS_Store
+Thumbs.db

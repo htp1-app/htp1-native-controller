@@ -1,0 +1,6 @@
+# Android release signing — copy to key.properties (gitignored) and fill in.
+# key.properties must NEVER be committed; release builds without it are unsigned.
+storeFile=/absolute/path/to/upload-keystore.jks
+storePassword=CHANGE_ME
+keyAlias=upload
+keyPassword=CHANGE_ME

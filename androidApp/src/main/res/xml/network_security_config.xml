@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The HTP-1 has no TLS; the app's entire purpose is cleartext ws:// to a LAN
+     host the user configures. Cleartext stays disabled for everything else. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

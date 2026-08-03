@@ -1,0 +1,91 @@
+name: Htp1Controller
+options:
+  bundleIdPrefix: app.htp1
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+targets:
+  Htp1Controller:
+    type: application
+    platform: iOS
+    sources:
+      - path: Htp1Controller
+      - path: ../androidApp/src/main/assets/beq-catalog.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.htp1.controller
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ENABLE_USER_SCRIPT_SANDBOXING: false
+        FRAMEWORK_SEARCH_PATHS:
+          - $(inherited)
+          - $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS:
+          - $(inherited)
+          - -framework
+          - Shared
+        # shared/ only builds iosArm64 + iosSimulatorArm64 (no Intel slice).
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        CODE_SIGN_STYLE: Automatic
+        # Set in your shell before `xcodegen generate` to sign device builds;
+        # empty is fine for the simulator. Never committed (open-source repo).
+        DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.0.0
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Htp1Controller/Info.plist
+      properties:
+        CFBundleDisplayName: HTP-1
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchMark
+        UISupportedInterfaceOrientations~iphone:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIUserInterfaceStyle: Dark
+        ITSAppUsesNonExemptEncryption: false
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Finds and controls your HTP-1 on your home network.
+        # Bonjour browse types NWBrowser may use — primary discovery.
+        NSBonjourServices:
+          - _htp1._tcp
+    scheme:
+      testTargets:
+        - Htp1ControllerUITests
+    preBuildScripts:
+      - name: Compile Kotlin Framework
+        script: |
+          # Xcode script phases don't inherit the shell's JAVA_HOME.
+          if [ -z "${JAVA_HOME:-}" ]; then
+            if /usr/libexec/java_home >/dev/null 2>&1; then
+              export JAVA_HOME="$(/usr/libexec/java_home)"
+            elif [ -d "/Applications/Android Studio.app/Contents/jbr/Contents/Home" ]; then
+              export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+            fi
+          fi
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+        basedOnDependencyAnalysis: false
+
+  Htp1ControllerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Htp1ControllerUITests
+    dependencies:
+      - target: Htp1Controller
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.htp1.controller.uitests
+        TEST_TARGET_NAME: Htp1Controller
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
