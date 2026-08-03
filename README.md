@@ -102,7 +102,7 @@ while each platform keeps an interface that belongs on it.
 - JDK 17 or newer (21 recommended)
 - Android SDK (Android Studio, or just the command-line tools: install `platform-tools`,
   `platforms;android-36`, `build-tools;36.0.0`)
-- Xcode on macOS, for the iOS app (see [`iosApp/README.md`](iosApp/README.md))
+- Xcode 26 or newer on macOS, for the iOS app (see [`iosApp/README.md`](iosApp/README.md))
 
 ### Building
 

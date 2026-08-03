@@ -16,6 +16,9 @@ open Htp1Controller.xcodeproj
 ```
 
 Requirements:
+- Xcode 26 or newer. The interface uses the iOS 26 Liquid Glass APIs, which earlier SDKs do not
+  carry; the effect itself is gated at runtime, so the app still runs on earlier iOS releases
+  with a material fallback.
 - A JDK for the Kotlin framework build. The "Compile Kotlin Framework" script phase uses
   `$JAVA_HOME`, then `/usr/libexec/java_home`, then Android Studio's bundled JBR.
 - Apple Silicon (the shared framework builds `iosArm64`/`iosSimulatorArm64` only; Intel
