@@ -17,13 +17,19 @@ class AndroidNetworkMonitor(context: Context) : NetworkMonitor {
         context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
     override val available: Flow<Boolean> = callbackFlow {
+        // Track live networks as a set: onLost for a dying network can arrive
+        // after onAvailable of its replacement, so a single boolean would
+        // report offline while a healthy network exists.
+        val live = mutableSetOf<Network>()
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
+                synchronized(live) { live.add(network) }
                 trySend(true)
             }
 
             override fun onLost(network: Network) {
-                trySend(false)
+                val any = synchronized(live) { live.remove(network); live.isNotEmpty() }
+                trySend(any || currentlyAvailable())
             }
         }
         val request = NetworkRequest.Builder()
