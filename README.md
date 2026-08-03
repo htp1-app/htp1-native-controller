@@ -146,9 +146,9 @@ a pull request can never reach one.
 - [x] Project scaffold (Kotlin Multiplatform, Gradle, CI)
 - [x] Protocol client and connection handling in shared code, fully unit-tested
 - [x] iOS app: remote, sound controls, Dirac, Bass EQ catalog, discovery
+- [x] Android app, mirroring the iOS feature set
 - [ ] App Store release (in progress)
-- [ ] Android app, mirroring the iOS feature set
-- [ ] Google Play release
+- [ ] Google Play release (in progress)
 
 See the [open issues](https://github.com/htp1-app/htp1-native-controller/issues) for the current list.
 

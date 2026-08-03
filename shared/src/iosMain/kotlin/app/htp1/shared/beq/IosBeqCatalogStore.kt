@@ -35,7 +35,7 @@ class IosBeqCatalogStore : BeqCatalogStore {
 
     override fun readBundled(): String {
         val path = NSBundle.mainBundle.pathForResource("beq-catalog", ofType = "json")
-            ?: error("beq-catalog.json missing from the app bundle (see iosApp/HANDOFF.md)")
+            ?: error("beq-catalog.json missing from the app bundle (see iosApp/README.md)")
         return read(path) ?: error("bundled beq-catalog.json unreadable")
     }
 

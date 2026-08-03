@@ -21,8 +21,8 @@ Requirements:
 - Apple Silicon (the shared framework builds `iosArm64`/`iosSimulatorArm64` only; Intel
   simulator slices are excluded).
 - To sign device builds, export `DEVELOPMENT_TEAM=<your team id>` before `xcodegen generate`
-  (empty is fine for the simulator). Store distribution lives in the internal ops repo — no
-  publishing material belongs here.
+  (empty is fine for the simulator). No signing or store-distribution material belongs in this
+  repository.
 
 The BEQ catalog snapshot is bundled from `androidApp/src/main/assets/beq-catalog.json`
 (project.yml references it directly; both platforms ship the identical snapshot).

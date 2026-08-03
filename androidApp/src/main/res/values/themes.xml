@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Edge-to-edge is declared here rather than through enableEdgeToEdge():
+      that helper reaches for Window.setStatusBarColor and
+      setNavigationBarColor, both deprecated as of Android 15. Theme
+      attributes express the same intent and let R8 drop the code path.
+    -->
+    <style name="Theme.Htp1" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- Dark surfaces behind the bars: keep system icons light. -->
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
