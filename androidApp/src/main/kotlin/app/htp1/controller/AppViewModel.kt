@@ -229,7 +229,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     takeoverReached = false
                     bannerVisible = false
                     takeoverTimer?.cancel(); takeoverTimer = null
-                } else if (p !is ConnectionPhase.Idle && mso != null) {
+                } else if (p !is ConnectionPhase.Idle) {
                     bannerVisible = hasBeenOpen
                     if (!takeoverReached && takeoverTimer == null) startTakeoverCountdown()
                 }

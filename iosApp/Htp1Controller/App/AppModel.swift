@@ -219,7 +219,7 @@ final class AppModel {
                     self.takeoverReached = false
                     self.takeoverTimer?.cancel()
                     self.takeoverTimer = nil
-                } else if !(phase is ConnectionPhaseIdle), self.mso != nil, !self.takeoverReached,
+                } else if !(phase is ConnectionPhaseIdle), !self.takeoverReached,
                           self.takeoverTimer == nil {
                     self.startTakeoverCountdown()
                 }

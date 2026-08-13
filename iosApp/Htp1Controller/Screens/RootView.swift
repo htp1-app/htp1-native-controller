@@ -29,6 +29,10 @@ struct RootView: View {
                     shell(processorOff: false, bannerVisible: bannerVisible)
                 }
             }
+            // Fill first, then paint: without this the Group sizes to its
+            // content (the small connecting stack), leaving Theme.bg as a
+            // lighter patch on the window's black instead of the whole screen.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.bg.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         }
