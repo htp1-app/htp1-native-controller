@@ -16,6 +16,15 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
+/**
+ * How many keepalive polls a sent op may go unacknowledged before it stops
+ * holding back the full-state refresh. Echoes come back in milliseconds and a
+ * poll is 10 s apart, so surviving two polls means the echo is never coming.
+ * Counted in polls rather than wall time deliberately: the poll is the thing
+ * being blocked, and a counter is exact under a virtual test clock.
+ */
+private const val ACK_GRACE_POLLS = 2
+
 sealed interface MsoEvent {
     data class ProtocolError(val verb: String, val reason: String) : MsoEvent
     data class UnknownVerb(val verb: String) : MsoEvent
@@ -50,8 +59,20 @@ class MsoClient(
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     private var raw: JsonObject? = null
-    private val awaiting = mutableListOf<PatchOp>()
+
+    /**
+     * A sent op and when it went out. The deadline matters: reconciliation
+     * removes an op only on a byte-equal echo, so anything the unit never
+     * echoes would otherwise sit here for the life of the connection and
+     * freeze [onFullState] into its partial-refresh branch.
+     */
+    private data class Pending(val op: PatchOp, val sentAtPoll: Int)
+
+    private val awaiting = mutableListOf<Pending>()
     private val heldExternal = mutableListOf<PatchOp>()
+
+    /** Counts full-state frames, so [pruneAwaiting] can measure age in polls. */
+    private var pollCount = 0
 
     private val _view = MutableStateFlow<MsoView?>(null)
     val view: StateFlow<MsoView?> = _view
@@ -73,6 +94,20 @@ class MsoClient(
                 }
             }
         }
+    }
+
+    /**
+     * Paths the unit acts on but never reports back. `/powerAction` is a verb,
+     * not state: writing "sleep" puts the unit to sleep and the firmware never
+     * echoes the field, so tracking it as an outstanding write strands it
+     * forever. Holding it locally is wrong for the same reason — the stale
+     * local value would make a second Sleep look like a no-op and be dropped.
+     */
+    private fun isCommand(path: String) = path == "/powerAction"
+
+    /** Drops sent ops the unit was never going to echo. */
+    private fun pruneAwaiting() {
+        awaiting.removeAll { pollCount - it.sentAtPoll >= ACK_GRACE_POLLS }
     }
 
     /** Current raw value at [path], if any — used for no-op suppression. */
@@ -97,6 +132,10 @@ class MsoClient(
      */
     fun set(op: PatchOp) {
         if (raw == null) return
+        if (isCommand(op.path)) {
+            batcher.enqueue(op)
+            return
+        }
         if (op.op == "replace" && currentValue(op.path) == op.value) return
         applyLocal(listOf(op))
         batcher.enqueue(op)
@@ -117,7 +156,9 @@ class MsoClient(
         if (ops.isEmpty()) return
         val payload = json.encodeToString(ops)
         val sent = engine.send(MsoFrame("changemso", payload))
-        if (sent) awaiting.addAll(ops)
+        if (sent) {
+            awaiting.addAll(ops.filterNot { isCommand(it.path) }.map { Pending(it, pollCount) })
+        }
         // On send failure the ops are dropped; the periodic full `mso` re-poll
         // resyncs local state to device truth.
     }
@@ -152,6 +193,8 @@ class MsoClient(
                 return
             }
         } ?: return
+        pollCount++
+        pruneAwaiting()
         val current = raw
         raw = if (current == null || (awaiting.isEmpty() && heldExternal.isEmpty())) {
             // First state, or nothing in flight: adopt device truth wholesale.
@@ -182,8 +225,9 @@ class MsoClient(
             _events.tryEmit(MsoEvent.ProtocolError("msoupdate", e.message ?: "unparseable payload"))
             return
         }
+        pruneAwaiting()
         for (op in ops) {
-            val echoIndex = awaiting.indexOfFirst { it == op }
+            val echoIndex = awaiting.indexOfFirst { it.op == op }
             if (echoIndex >= 0) {
                 // Our own write coming back: already applied optimistically.
                 awaiting.removeAt(echoIndex)

@@ -128,6 +128,62 @@ class MsoClientTest {
     }
 
     @Test
+    fun powerActionDoesNotBlockLaterExternalUpdates() = runTest {
+        // /powerAction is a verb the unit acts on and never echoes. Tracking it
+        // as an outstanding write used to strand it in `awaiting` for the life
+        // of the connection, after which the unit going to standby was
+        // collected and never applied: the app slept the unit and then showed
+        // it as awake until the socket dropped.
+        val h = connectedHarness(FakeTransport(echoChangemso = false))
+        h.client.set(PatchOp.replace("/powerAction", "sleep"))
+        advanceTimeBy(1_000)
+        runCurrent()
+
+        h.transport.current.deviceSends(
+            """msoupdate [{"op":"replace","path":"/powerIsOn","value":false}]"""
+        )
+        runCurrent()
+        assertEquals(false, h.client.view.value!!.powerIsOn)
+    }
+
+    @Test
+    fun sleepTwiceInOneSessionSendsTwice() = runTest {
+        // The command must not be held locally either: a stale local
+        // "/powerAction": "sleep" made a second Sleep look like a no-op.
+        val h = connectedHarness(FakeTransport(echoChangemso = false))
+        h.client.set(PatchOp.replace("/powerAction", "sleep"))
+        advanceTimeBy(1_000); runCurrent()
+        h.client.set(PatchOp.replace("/powerAction", "sleep"))
+        advanceTimeBy(1_000); runCurrent()
+
+        val sleeps = h.changemsoPayloads().flatten()
+            .count { it.path == "/powerAction" }
+        assertEquals(2, sleeps)
+    }
+
+    @Test
+    fun unacknowledgedWriteStopsBlockingAfterTwoPolls() = runTest {
+        // Systemic guard: any write the unit never echoes must expire, or a
+        // single lost echo freezes the view until reconnect.
+        val h = connectedHarness(FakeTransport(echoChangemso = false))
+        h.client.set(PatchOp.replace("/volume", -20))
+        runCurrent()
+
+        h.transport.current.deviceSends("""msoupdate [{"op":"replace","path":"/night","value":"on"}]""")
+        runCurrent()
+        assertEquals("off", h.client.view.value!!.night) // held: the echo may yet arrive
+
+        // Two keepalive polls pass with no echo, so the write is abandoned.
+        repeat(2) {
+            h.transport.current.deviceSends("mso ${h.transport.state}")
+            runCurrent()
+        }
+        h.transport.current.deviceSends("""msoupdate [{"op":"replace","path":"/night","value":"on"}]""")
+        runCurrent()
+        assertEquals("on", h.client.view.value!!.night)
+    }
+
+    @Test
     fun repollRefreshesStatusButNotOptimisticState() = runTest {
         val h = connectedHarness(FakeTransport(echoChangemso = false))
         h.client.set(PatchOp.replace("/volume", -20))
